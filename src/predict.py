@@ -1,16 +1,11 @@
-
 from pathlib import Path
-
 import joblib
-
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "models" / "best_model.joblib"
 
 
 def load_model():
-    """Load the saved sentiment analysis model."""
-
     if not MODEL_PATH.exists():
         raise FileNotFoundError(
             "Trained model not found. Run src.train first."
@@ -20,12 +15,15 @@ def load_model():
 
 
 def predict_sentiment(review):
-    """Predict whether a movie review is positive or negative."""
+    if not isinstance(review, str):
+        raise TypeError("Review must be a string.")
+
+    if not review.strip():
+        raise ValueError("Review cannot be empty.")
 
     model = load_model()
 
     prediction = model.predict([review])[0]
-
     probabilities = model.predict_proba([review])[0]
 
     confidence = max(probabilities)
@@ -37,7 +35,6 @@ def predict_sentiment(review):
 
 
 if __name__ == "__main__":
-
     review = input("Enter a movie review: ")
 
     result = predict_sentiment(review)

@@ -1,4 +1,4 @@
-
+import pytest
 from src.predict import predict_sentiment
 
 
@@ -37,3 +37,17 @@ def test_prediction_result_structure():
 
     assert "sentiment" in result
     assert "confidence" in result
+
+def test_empty_review():
+    with pytest.raises(ValueError):
+        predict_sentiment("")
+
+
+def test_whitespace_review():
+    with pytest.raises(ValueError):
+        predict_sentiment("     ")
+
+
+def test_invalid_review_type():
+    with pytest.raises(TypeError):
+        predict_sentiment(123)

@@ -26,13 +26,12 @@ def test_split_data():
         ]
     })
 
-    X_train, X_test, y_train, y_test = split_data(data)
+    X_train, X_val, X_test, y_train, y_val, y_test = split_data(data)
 
-    assert len(X_train) == 80
-    assert len(X_test) == 20
-
-    assert len(y_train) == 80
-    assert len(y_test) == 20
+    assert len(X_train) == 70
+    assert len(X_val) == 15
+    assert len(X_test) == 15
 
     assert set(y_train.unique()) == {"positive", "negative"}
+    assert set(y_val.unique()) == {"positive", "negative"}
     assert set(y_test.unique()) == {"positive", "negative"}

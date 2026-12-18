@@ -45,20 +45,26 @@ def load_data():
 
 
 def split_data(df):
-    """Split reviews and labels into training and testing sets."""
-
     X = df["review"]
     y = df["sentiment"]
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X,
-        y,
-        test_size=0.2,
+    # Separate training data from the remaining data
+    X_train, X_temp, y_train, y_temp = train_test_split(
+        X, y,
+        test_size=0.3,
         random_state=42,
         stratify=y
     )
 
-    return X_train, X_test, y_train, y_test
+    # Divide remaining data into validation and testing
+    X_val, X_test, y_val, y_test = train_test_split(
+        X_temp, y_temp,
+        test_size=0.5,
+        random_state=42,
+        stratify=y_temp
+    )
+
+    return X_train, X_val, X_test, y_train, y_val, y_test
 
 
 def create_models():
@@ -68,8 +74,7 @@ def create_models():
         "Logistic Regression": Pipeline([
             ("tfidf", TfidfVectorizer(
                 max_features=10000,
-                ngram_range=(1, 2),
-                stop_words="english"
+                ngram_range=(1, 2)
             )),
             ("classifier", LogisticRegression(
                 max_iter=1000,
@@ -80,8 +85,7 @@ def create_models():
         "Naive Bayes": Pipeline([
             ("tfidf", TfidfVectorizer(
                 max_features=10000,
-                ngram_range=(1, 2),
-                stop_words="english"
+                ngram_range=(1, 2)
             )),
             ("classifier", MultinomialNB())
         ]),
@@ -89,8 +93,7 @@ def create_models():
         "Random Forest": Pipeline([
             ("tfidf", TfidfVectorizer(
                 max_features=5000,
-                ngram_range=(1, 2),
-                stop_words="english"
+                ngram_range=(1, 2)
             )),
             ("classifier", RandomForestClassifier(
                 n_estimators=100,
@@ -106,16 +109,21 @@ def create_models():
 
 
 
+
 if __name__ == "__main__":
+    # Load dataset
     data = load_data()
 
-    X_train, X_test, y_train, y_test = split_data(data)
+    # Split dataset into training, validation, and testing
+    X_train, X_val, X_test, y_train, y_val, y_test = split_data(data)
 
     print("Dataset loaded successfully!")
     print(f"Total reviews: {len(data)}")
     print(f"Training reviews: {len(X_train)}")
+    print(f"Validation reviews: {len(X_val)}")
     print(f"Testing reviews: {len(X_test)}")
 
+    # Create machine learning models
     models = create_models()
 
     results = {}
@@ -124,28 +132,45 @@ if __name__ == "__main__":
     best_model_name = None
     best_f1 = -1
 
+    # Train and compare models using validation data
     for model_name, model in models.items():
+
         print(f"\nTraining {model_name}...")
 
+        # Train the model
         model.fit(X_train, y_train)
 
-        print(f"{model_name} training completed!")
-
+        # Evaluate using validation data
         metrics = evaluate_model(
-        model,
+            model, X_val, y_val, model_name
+        )
+
+        results[model_name] = metrics
+
+        # Select the best model using validation F1-score
+        if metrics["f1_score"] > best_f1:
+            best_f1 = metrics["f1_score"]
+            best_model = model
+            best_model_name = model_name
+
+    # Evaluate the selected model using test data
+    print("\nFINAL TEST SET EVALUATION")
+    print("=" * 40)
+
+    test_metrics = evaluate_model(
+        best_model,
         X_test,
         y_test,
-        model_name
+        best_model_name
     )
 
-    results[model_name] = metrics
+    print(f"\nFinal Test Accuracy: {test_metrics['accuracy']:.4f}")
+    print(f"Final Test Precision: {test_metrics['precision']:.4f}")
+    print(f"Final Test Recall: {test_metrics['recall']:.4f}")
+    print(f"Final Test F1-score: {test_metrics['f1_score']:.4f}")
 
-    if metrics["f1_score"] > best_f1:
-        best_f1 = metrics["f1_score"]
-        best_model = model
-        best_model_name = model_name
-
-    print("\nMODEL COMPARISON")
+    # Display validation model comparison
+    print("\nVALIDATION MODEL COMPARISON")
     print("=" * 75)
 
     print(
@@ -171,6 +196,7 @@ if __name__ == "__main__":
             f"{metrics['f1_score']:<13.4f}"
         )
 
+    # Plot validation model comparison
     plot_model_comparison(results)
 
     # Save the best-performing model
@@ -181,5 +207,7 @@ if __name__ == "__main__":
     print("\nBEST MODEL")
     print("=" * 40)
     print(f"Model: {best_model_name}")
-    print(f"F1-score: {best_f1:.4f}")
+    print(f"Validation F1-score: {best_f1:.4f}")
+    print(f"Test F1-score: {test_metrics['f1_score']:.4f}")
     print(f"Saved to: {MODEL_PATH}")
+
