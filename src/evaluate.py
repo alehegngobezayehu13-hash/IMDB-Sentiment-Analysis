@@ -1,22 +1,28 @@
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from sklearn.metrics import ConfusionMatrixDisplay
+
 from sklearn.metrics import (
     accuracy_score,
     classification_report,
-    confusion_matrix
+    confusion_matrix,
+    ConfusionMatrixDisplay
 )
 
 
-def evaluate_model(model, X_test, y_test):
-    """Evaluate a trained model using test data."""
+BASE_DIR = Path(__file__).resolve().parent.parent
+FIGURES_DIR = BASE_DIR / "reports" / "figures"
+
+
+def evaluate_model(model, X_test, y_test, model_name):
+    """Evaluate a trained model and save its confusion matrix."""
 
     y_pred = model.predict(X_test)
 
     accuracy = accuracy_score(y_test, y_pred)
 
-    print("\nModel Evaluation Results")
+    print(f"\n{model_name} Evaluation")
     print("=" * 40)
 
     print(f"Accuracy: {accuracy:.4f}")
@@ -27,7 +33,7 @@ def evaluate_model(model, X_test, y_test):
     print("\nConfusion Matrix:")
     print(confusion_matrix(y_test, y_pred))
 
-        # Create confusion matrix visualization
+    # Visualize confusion matrix
     display = ConfusionMatrixDisplay.from_predictions(
         y_test,
         y_pred,
@@ -35,20 +41,17 @@ def evaluate_model(model, X_test, y_test):
         cmap="Blues"
     )
 
-    display.ax_.set_title("Logistic Regression - Confusion Matrix")
-
-    # Save visualization
-    BASE_DIR = Path(__file__).resolve().parent.parent
-    FIGURES_DIR = BASE_DIR / "reports" / "figures"
+    display.ax_.set_title(f"{model_name} - Confusion Matrix")
 
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
+    filename = model_name.lower().replace(" ", "_")
+
     plt.savefig(
-        FIGURES_DIR / "logistic_regression_confusion_matrix.png",
+        FIGURES_DIR / f"{filename}_confusion_matrix.png",
         bbox_inches="tight"
     )
 
-    plt.show()
     plt.close()
 
     return accuracy

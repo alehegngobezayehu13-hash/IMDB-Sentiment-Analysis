@@ -5,6 +5,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from src.evaluate import evaluate_model
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.ensemble import RandomForestClassifier
 
 
 # Project directories
@@ -55,23 +57,50 @@ def split_data(df):
     return X_train, X_test, y_train, y_test
 
 
-def create_model():
-    """Create a TF-IDF and Logistic Regression pipeline."""
+def create_models():
+    """Create three machine learning pipelines."""
 
-    model = Pipeline([
-        ("tfidf", TfidfVectorizer(
-            max_features=10000,
-            ngram_range=(1, 2),
-            stop_words="english"
-        )),
+    models = {
+        "Logistic Regression": Pipeline([
+            ("tfidf", TfidfVectorizer(
+                max_features=10000,
+                ngram_range=(1, 2),
+                stop_words="english"
+            )),
+            ("classifier", LogisticRegression(
+                max_iter=1000,
+                random_state=42
+            ))
+        ]),
 
-        ("classifier", LogisticRegression(
-            max_iter=1000,
-            random_state=42
-        ))
-    ])
+        "Naive Bayes": Pipeline([
+            ("tfidf", TfidfVectorizer(
+                max_features=10000,
+                ngram_range=(1, 2),
+                stop_words="english"
+            )),
+            ("classifier", MultinomialNB())
+        ]),
 
-    return model
+        "Random Forest": Pipeline([
+            ("tfidf", TfidfVectorizer(
+                max_features=5000,
+                ngram_range=(1, 2),
+                stop_words="english"
+            )),
+            ("classifier", RandomForestClassifier(
+                n_estimators=100,
+                max_depth=30,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ))
+        ])
+    }
+
+    return models
+
+
 
 if __name__ == "__main__":
     data = load_data()
@@ -83,17 +112,32 @@ if __name__ == "__main__":
     print(f"Training reviews: {len(X_train)}")
     print(f"Testing reviews: {len(X_test)}")
 
-    print("\nTraining sentiment distribution:")
-    print(y_train.value_counts())
+    models = create_models()
 
-    print("\nTesting sentiment distribution:")
-    print(y_test.value_counts())
+    results = {}
 
-    model = create_model()
+    for model_name, model in models.items():
+        print(f"\nTraining {model_name}...")
 
-    print("\nTraining Logistic Regression...")
+        model.fit(X_train, y_train)
 
-    model.fit(X_train, y_train)
+        print(f"{model_name} training completed!")
 
-    print("Training completed!")
-    evaluate_model(model, X_test, y_test)
+        accuracy = evaluate_model(
+            model,
+            X_test,
+            y_test,
+            model_name
+        )
+
+        results[model_name] = accuracy
+
+    print("\nMODEL COMPARISON")
+    print("=" * 40)
+
+    for name, accuracy in sorted(
+        results.items(),
+        key=lambda item: item[1],
+        reverse=True
+    ):
+        print(f"{name}: {accuracy:.4f}")
