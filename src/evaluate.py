@@ -55,3 +55,43 @@ def evaluate_model(model, X_test, y_test, model_name):
     plt.close()
 
     return accuracy
+
+
+def plot_model_comparison(results):
+    """Create a chart comparing model accuracy scores."""
+
+    model_names = list(results.keys())
+    accuracies = list(results.values())
+
+    plt.figure(figsize=(9, 5))
+
+    bars = plt.bar(
+        model_names,
+        accuracies
+    )
+
+    plt.title("Machine Learning Model Comparison")
+    plt.xlabel("Machine Learning Models")
+    plt.ylabel("Accuracy")
+    plt.ylim(0, 1)
+
+    # Display accuracy above each bar
+    for bar, accuracy in zip(bars, accuracies):
+        plt.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height(),
+            f"{accuracy:.4f}",
+            ha="center",
+            va="bottom"
+        )
+
+    plt.tight_layout()
+
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+
+    plt.savefig(
+        FIGURES_DIR / "model_comparison.png",
+        bbox_inches="tight"
+    )
+
+    plt.close()

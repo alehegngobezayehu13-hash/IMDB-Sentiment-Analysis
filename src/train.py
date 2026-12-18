@@ -4,7 +4,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-from src.evaluate import evaluate_model
+from src.evaluate import evaluate_model, plot_model_comparison
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.ensemble import RandomForestClassifier
 
@@ -141,3 +141,7 @@ if __name__ == "__main__":
         reverse=True
     ):
         print(f"{name}: {accuracy:.4f}")
+
+    plot_model_comparison(results)
+
+    print("\nModel comparison chart saved successfully!")
