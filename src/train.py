@@ -1,3 +1,4 @@
+import joblib
 from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -12,6 +13,9 @@ from sklearn.ensemble import RandomForestClassifier
 # Project directories
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = BASE_DIR / "data" / "raw" / "IMDB Dataset.csv"
+
+MODEL_DIR = BASE_DIR / "models"
+MODEL_PATH = MODEL_DIR / "best_model.joblib"
 
 
 def load_data():
@@ -116,6 +120,10 @@ if __name__ == "__main__":
 
     results = {}
 
+    best_model = None
+    best_model_name = None
+    best_f1 = -1
+
     for model_name, model in models.items():
         print(f"\nTraining {model_name}...")
 
@@ -131,6 +139,11 @@ if __name__ == "__main__":
     )
 
     results[model_name] = metrics
+
+    if metrics["f1_score"] > best_f1:
+        best_f1 = metrics["f1_score"]
+        best_model = model
+        best_model_name = model_name
 
     print("\nMODEL COMPARISON")
     print("=" * 75)
@@ -159,3 +172,14 @@ if __name__ == "__main__":
         )
 
     plot_model_comparison(results)
+
+    # Save the best-performing model
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
+    joblib.dump(best_model, MODEL_PATH)
+
+    print("\nBEST MODEL")
+    print("=" * 40)
+    print(f"Model: {best_model_name}")
+    print(f"F1-score: {best_f1:.4f}")
+    print(f"Saved to: {MODEL_PATH}")
