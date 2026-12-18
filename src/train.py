@@ -123,25 +123,39 @@ if __name__ == "__main__":
 
         print(f"{model_name} training completed!")
 
-        accuracy = evaluate_model(
-            model,
-            X_test,
-            y_test,
-            model_name
-        )
+        metrics = evaluate_model(
+        model,
+        X_test,
+        y_test,
+        model_name
+    )
 
-        results[model_name] = accuracy
+    results[model_name] = metrics
 
     print("\nMODEL COMPARISON")
-    print("=" * 40)
+    print("=" * 75)
 
-    for name, accuracy in sorted(
+    print(
+        f"{'Model':<22}"
+        f"{'Accuracy':<13}"
+        f"{'Precision':<13}"
+        f"{'Recall':<13}"
+        f"{'F1-score':<13}"
+    )
+
+    print("-" * 75)
+
+    for name, metrics in sorted(
         results.items(),
-        key=lambda item: item[1],
+        key=lambda item: item[1]["f1_score"],
         reverse=True
     ):
-        print(f"{name}: {accuracy:.4f}")
+        print(
+            f"{name:<22}"
+            f"{metrics['accuracy']:<13.4f}"
+            f"{metrics['precision']:<13.4f}"
+            f"{metrics['recall']:<13.4f}"
+            f"{metrics['f1_score']:<13.4f}"
+        )
 
     plot_model_comparison(results)
-
-    print("\nModel comparison chart saved successfully!")

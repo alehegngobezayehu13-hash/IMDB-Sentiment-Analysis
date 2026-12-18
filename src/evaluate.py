@@ -9,6 +9,7 @@ from sklearn.metrics import (
     confusion_matrix,
     ConfusionMatrixDisplay
 )
+from sklearn.metrics import precision_score, recall_score, f1_score
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,6 +22,10 @@ def evaluate_model(model, X_test, y_test, model_name):
     y_pred = model.predict(X_test)
 
     accuracy = accuracy_score(y_test, y_pred)
+
+    precision = precision_score(y_test, y_pred, pos_label="positive", zero_division=0)
+    recall = recall_score(y_test, y_pred, pos_label="positive", zero_division=0)
+    f1 = f1_score(y_test, y_pred, pos_label="positive", zero_division=0)
 
     print(f"\n{model_name} Evaluation")
     print("=" * 40)
@@ -54,28 +59,34 @@ def evaluate_model(model, X_test, y_test, model_name):
 
     plt.close()
 
-    return accuracy
+    return {
+    "accuracy": accuracy,
+    "precision": precision,
+    "recall": recall,
+    "f1_score": f1
+}
+
 
 
 def plot_model_comparison(results):
-    """Create a chart comparing model accuracy scores."""
+    """Compare model accuracy scores."""
 
     model_names = list(results.keys())
-    accuracies = list(results.values())
+
+    accuracies = [
+        results[name]["accuracy"]
+        for name in model_names
+    ]
 
     plt.figure(figsize=(9, 5))
 
-    bars = plt.bar(
-        model_names,
-        accuracies
-    )
+    bars = plt.bar(model_names, accuracies)
 
     plt.title("Machine Learning Model Comparison")
     plt.xlabel("Machine Learning Models")
     plt.ylabel("Accuracy")
     plt.ylim(0, 1)
 
-    # Display accuracy above each bar
     for bar, accuracy in zip(bars, accuracies):
         plt.text(
             bar.get_x() + bar.get_width() / 2,
@@ -95,3 +106,4 @@ def plot_model_comparison(results):
     )
 
     plt.close()
+
